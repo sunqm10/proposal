@@ -26,7 +26,8 @@ log "packages"
 sudo apt-get update -y
 ICU_PKG=""
 for pkg in libicu74 libicu72 libicu70; do
-  if apt-cache show "$pkg" >/dev/null 2>&1; then ICU_PKG="$pkg"; break; fi
+  cand=$(apt-cache policy "$pkg" 2>/dev/null | awk '/Candidate:/ {print $2}')
+  if [ -n "$cand" ] && [ "$cand" != "(none)" ]; then ICU_PKG="$pkg"; break; fi
 done
 sudo apt-get install -y git build-essential python3 ca-certificates \
   sysstat tmux jq curl $ICU_PKG
