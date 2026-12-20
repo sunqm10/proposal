@@ -10,7 +10,7 @@ set -euo pipefail
 
 GO_VERSION="${GO_VERSION:-1.27.4}"
 DOTNET_SDK_VERSION="${DOTNET_SDK_VERSION:-10.0.405}"
-DOTNET_DIR="${DOTNET_DIR:-$HOME/.dotnet}"   # the .NET HANDOFF uses $HOME/.dotnet
+DOTNET_DIR="${DOTNET_DIR:-$HOME/.dotnet-g3}"   # isolated from any pre-existing $HOME/.dotnet
 SHM_SIZE="${SHM_SIZE:-16G}"
 
 log() { printf '\n== %s\n' "$*"; }
@@ -24,8 +24,12 @@ fi
 # --- Packages -------------------------------------------------------------
 log "packages"
 sudo apt-get update -y
-sudo apt-get install -y git build-essential python3 libicu74 ca-certificates \
-  sysstat tmux jq curl
+ICU_PKG=""
+for pkg in libicu74 libicu72 libicu70; do
+  if apt-cache show "$pkg" >/dev/null 2>&1; then ICU_PKG="$pkg"; break; fi
+done
+sudo apt-get install -y git build-essential python3 ca-certificates \
+  sysstat tmux jq curl $ICU_PKG
 
 # --- Quiet the OS ---------------------------------------------------------
 log "quiet background jobs"
@@ -60,10 +64,15 @@ net.core.somaxconn = 4096
 EOF
 sudo sysctl --system >/dev/null
 
-log "/dev/shm -> $SHM_SIZE"
-sudo mount -o "remount,size=$SHM_SIZE" /dev/shm
-grep -q '^tmpfs /dev/shm' /etc/fstab || \
-  echo "tmpfs /dev/shm tmpfs defaults,size=$SHM_SIZE 0 0" | sudo tee -a /etc/fstab >/dev/null
+log "/dev/shm (need >= 16 GiB)"
+cur_shm_gb=$(df --output=size -B1G /dev/shm | tail -1 | tr -d ' ')
+if [ "${cur_shm_gb:-0}" -lt 16 ]; then
+  sudo mount -o "remount,size=$SHM_SIZE" /dev/shm
+  grep -q '^tmpfs /dev/shm' /etc/fstab || \
+    echo "tmpfs /dev/shm tmpfs defaults,size=$SHM_SIZE 0 0" | sudo tee -a /etc/fstab >/dev/null
+else
+  echo "/dev/shm is already ${cur_shm_gb} GiB (>= 16 GiB); keeping existing size"
+fi
 
 sudo mkdir -p /srv/g3 && sudo chown "$USER" /srv/g3
 
@@ -71,10 +80,13 @@ sudo mkdir -p /srv/g3 && sudo chown "$USER" /srv/g3
 log "Go $GO_VERSION"
 curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go.tgz
 sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf /tmp/go.tgz
+rm -f /tmp/go.tgz
 
-log ".NET SDK $DOTNET_SDK_VERSION -> $DOTNET_DIR"
+log ".NET SDK $DOTNET_SDK_VERSION -> $DOTNET_DIR (clean isolated install)"
 curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+rm -rf "$DOTNET_DIR"
 bash /tmp/dotnet-install.sh --version "$DOTNET_SDK_VERSION" --install-dir "$DOTNET_DIR"
+rm -f /tmp/dotnet-install.sh
 
 cat > "$HOME/g3-env.sh" <<EOF
 export PATH=/usr/local/go/bin:$DOTNET_DIR:\$PATH

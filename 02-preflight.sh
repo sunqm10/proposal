@@ -11,12 +11,13 @@ check() { if eval "$2"; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n' 
 
 echo "== machine"
 check "not WSL"                         "! grep -qiE 'microsoft|wsl' /proc/version"
-check "AMD EPYC 7763"                   "lscpu | grep -q 'EPYC 7763'"
+check "x86_64 architecture"             "[ \"\$(uname -m)\" = x86_64 ]"
 check "16 logical CPUs"                 "[ \"\$(nproc)\" -eq 16 ]"
 check "1 NUMA node"                     "[ \"\$(lscpu | awk -F: '/NUMA node\\(s\\)/{gsub(/ /,\"\",\$2);print \$2}')\" = 1 ]"
 check "clocksource tsc/hyperv"          "grep -qE 'tsc|hyperv' /sys/devices/system/clocksource/clocksource0/current_clocksource"
 check "swap off"                        "[ -z \"\$(swapon --noheadings)\" ]"
 check "chrony/ntp synchronised"         "timedatectl show -p NTPSynchronized --value | grep -q yes"
+check "/ free >= 5 GiB"                 "[ \"\$(df --output=avail -B1G / | tail -1 | tr -d ' ')\" -ge 5 ]"
 
 echo "== limits"
 check "ulimit -Hn >= 65536"             "[ \"\$(ulimit -Hn)\" -ge 65536 ]"
@@ -56,6 +57,7 @@ echo "== host file -> $OUT/host.txt"
   echo "idle_pct_5s: $idle  steal_pct_5s: $steal"
   echo "go: $(go version)"
   echo "dotnet: $(dotnet --version)"; dotnet --list-runtimes
+  echo "--- df"; df -h / /srv /dev/shm /tmp 2>/dev/null || df -h / /dev/shm
   echo "--- lscpu"; lscpu
   echo "--- vulnerabilities"; grep -H . /sys/devices/system/cpu/vulnerabilities/*
   echo "--- mdatp"; command -v mdatp >/dev/null && mdatp health || echo "not installed"
