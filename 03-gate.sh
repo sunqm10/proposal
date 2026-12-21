@@ -21,11 +21,12 @@ cd "$GO_DIR"
 export GOTOOLCHAIN=go1.27.4
 step "go: -race internal/transport + experimental/shm"
 go test -race -count=1 ./internal/transport/ ./experimental/shm/...
+bash "$HOME/g3-linux-run/clean-shm.sh"   # mono unit tests leave ~20 segment files
 step "go: plugin -race"
 ( cd plugin/shmsc && go test -race -count=1 ./... )
 step "go: plugin GRPC_SHM_HEAVY x3"
 ( cd plugin/shmsc && GRPC_SHM_HEAVY=1 go test -count=3 ./... -run \
-  'CloseRace|ConcurrentDial|Scale|ControlLock|Unprocessed|Refus|StreamLimit|ServerStop|GracefulStop|ListenerClose|Ordering|ZeroLength|Spin|ParkedFrame|SendAllThenRead|BDP|RingClosed|WaitForChange|DeferredPublish|NotifyClose' )
+  'CloseRace|ConcurrentDial|Scale|ControlLock|Unprocessed|Refus|StreamLimit|ServerStop|GracefulStop|ListenerClose|Ordering|ZeroLength|Spin|ParkedFrame|SendAllThenRead|BDP|RingClosed|WaitForChange|DeferredPublish|NotifyClose|MultiAnchorNeverPublishes|CommitAfterLastAnchor' )
 step "go: experimental/shm CloseRace, heavy"
 GRPC_SHM_HEAVY=1 go test -count=1 -run CloseRace ./experimental/shm/...
 bash "$HOME/g3-linux-run/clean-shm.sh"   # mono unit tests leave ~20 segment files

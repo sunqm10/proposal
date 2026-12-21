@@ -32,7 +32,9 @@ ulimit -n "$(ulimit -Hn)"
 
 clone_both
 restore_dotnet_bench
-pgrep -f 'mpstat 5' >/dev/null || nohup mpstat 5 >> "$OUT/mpstat.log" 2>&1 9>&- </dev/null &   # %steal must stay ~0; close fd 9 so lock is not inherited
+if ! pgrep -f 'mpstat 5' >/dev/null; then
+  setsid -f mpstat 5 </dev/null >> "$OUT/mpstat.log" 2>&1 9>&-
+fi
 
 echo "host note: $HOST_NOTE"
 for entry in "${PLAN[@]}"; do

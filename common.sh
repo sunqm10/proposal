@@ -3,7 +3,7 @@
 
 GO_REPO_URL="https://github.com/sunqm10/grpc-go-shmem.git"
 GO_BRANCH="bench/shm-v1.86-grfc-g3"
-GO_BENCH_SHA="2ee655024f13c488f29459901c0f1b3304188e04"   # transport feat/shm-v1.86 24eacd8b1 is its ancestor
+GO_BENCH_SHA="e4be0c745f804d6297469702a12ea62a44cda275"   # transport feat/shm-v1.86 6dfaeced4 is its ancestor
 NET_REPO_URL="https://github.com/sunqm10/grpc-dotnet-shm.git"
 NET_BRANCH="bench/grfc-g3"
 NET_BENCH_SHA="841ed69a51e8ab3d5b20e75acd0822431326ccf6"  # transport fix/shm-flow-control 525e73cb, same src/ and test/
@@ -24,6 +24,9 @@ clone_at() {  # <url> <branch> <dir> <sha>
   if [ ! -d "$3/.git" ]; then
     sudo mkdir -p "$ROOT" && sudo chown "$USER" "$ROOT"
     git clone --branch "$2" "$1" "$3"
+  fi
+  if ! git -C "$3" cat-file -e "$4^{commit}" 2>/dev/null; then
+    git -C "$3" fetch -q origin "$2"
   fi
   git -C "$3" checkout -q --detach "$4"
   [ "$(git -C "$3" rev-parse HEAD)" = "$4" ] || { echo "HEAD != $4 in $3" >&2; exit 1; }
