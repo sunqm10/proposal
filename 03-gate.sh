@@ -26,7 +26,7 @@ step "go: plugin -race"
 ( cd plugin/shmsc && go test -race -count=1 ./... )
 step "go: plugin GRPC_SHM_HEAVY x3"
 ( cd plugin/shmsc && GRPC_SHM_HEAVY=1 go test -count=3 ./... -run \
-  'CloseRace|ConcurrentDial|Scale|ControlLock|Unprocessed|Refus|StreamLimit|ServerStop|GracefulStop|ListenerClose|Ordering|ZeroLength|Spin|ParkedFrame|SendAllThenRead|BDP|RingClosed|WaitForChange|DeferredPublish|NotifyClose|MultiAnchorNeverPublishes|CommitAfterLastAnchor' )
+  'CloseRace|ConcurrentDial|Scale|ControlLock|Unprocessed|Refus|StreamLimit|ServerStop|GracefulStop|ListenerClose|Ordering|ZeroLength|Spin|ParkedFrame|SendAllThenRead|BDP|RingClosed|WaitForChange|DeferredPublish|NotifyClose|MultiAnchorNeverPublishes|CommitAfterLastAnchor|AsyncHeaders|ServerStreamContextIndependent' )
 step "go: experimental/shm CloseRace, heavy"
 GRPC_SHM_HEAVY=1 go test -count=1 -run CloseRace ./experimental/shm/...
 bash "$HOME/g3-linux-run/clean-shm.sh"   # mono unit tests leave ~20 segment files
@@ -43,7 +43,7 @@ done
 cd "$NET_DIR"
 step ".NET: restore test + benchmark projects (NuGetAudit=false)"
 restore_dotnet_bench
-step ".NET: dotnet test (expect 493 passed, default wake = eventfd)"
+step ".NET: dotnet test (expect 501 passed, default wake = eventfd)"
 "$DOTNET_ROOT/dotnet" test test/Grpc.Net.SharedMemory.Tests -c Release --no-restore -p:NuGetAudit=false 2>&1 | tee "$OUT/gate-dotnet-test.log"   # pipefail: a failure stops here
 bash "$HOME/g3-linux-run/clean-shm.sh"
 

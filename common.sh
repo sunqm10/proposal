@@ -3,10 +3,10 @@
 
 GO_REPO_URL="https://github.com/sunqm10/grpc-go-shmem.git"
 GO_BRANCH="bench/shm-v1.86-grfc-g3"
-GO_BENCH_SHA="e4be0c745f804d6297469702a12ea62a44cda275"   # transport feat/shm-v1.86 6dfaeced4 is its ancestor
+GO_BENCH_SHA="35a5c361c86793a210e217c1c0dc870ec8407aad"   # transport feat/shm-v1.86 cb84bd77c is its ancestor
 NET_REPO_URL="https://github.com/sunqm10/grpc-dotnet-shm.git"
 NET_BRANCH="bench/grfc-g3"
-NET_BENCH_SHA="841ed69a51e8ab3d5b20e75acd0822431326ccf6"  # transport fix/shm-flow-control 525e73cb, same src/ and test/
+NET_BENCH_SHA="81ecf96471ea85bf656031085d435659c31158cc"  # transport fix/shm-flow-control 7aa88eb2, same src/ and test/
 
 ROOT=/srv/g3
 GO_DIR="$ROOT/grpc-go"

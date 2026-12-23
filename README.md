@@ -6,8 +6,8 @@ Not part of any repository, so it does not move the frozen SHAs.
 
 | | transport | bench (checked out on the VM) |
 |---|---|---|
-| Go, `sunqm10/grpc-go-shmem`, base gRPC-Go v1.86.0 | `feat/shm-v1.86` 6dfaeced4 | `bench/shm-v1.86-grfc-g3` e4be0c745 |
-| .NET, `sunqm10/grpc-dotnet-shm`, base PR #22 08954dc1 | `fix/shm-flow-control` 525e73cb | `bench/grfc-g3` 841ed69a |
+| Go, `sunqm10/grpc-go-shmem`, base gRPC-Go v1.86.0 | `feat/shm-v1.86` cb84bd77c | `bench/shm-v1.86-grfc-g3` 35a5c361c |
+| .NET, `sunqm10/grpc-dotnet-shm`, base PR #22 08954dc1 | `fix/shm-flow-control` 7aa88eb2 | `bench/grfc-g3` 81ecf964 |
 
 Both forks are public: the VM needs no GitHub credentials. Toolchains: Go
 1.27.4 (tarball), .NET SDK 10.0.405 = runtime 10.0.16 (dotnet-install.sh).
